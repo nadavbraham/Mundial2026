@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIFA World Cup 26 | הימורים</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C96A;
+      --gold-dim: rgba(201,168,76,0.15);
+      --gold-border: rgba(201,168,76,0.35);
+      --bg: #0d0d0d;
+      --bg2: #151515;
+      --bg3: #1e1e1e;
+      --bg4: #252525;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #e8e8e8;
+      --text2: #999;
+      --text3: #555;
+      --green: #3a9e5f;
+      --green-bg: rgba(58,158,95,0.15);
+      --green-border: rgba(58,158,95,0.4);
+      --red: #e05555;
+      --red-bg: rgba(224,85,85,0.12);
+      --red-border: rgba(224,85,85,0.35);
+      --live: #ff5555;
+      --radius: 10px;
+      --radius-sm: 6px;
+      font-size: 15px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      min-height: 100vh;
+      direction: rtl;
+    }
+    body.ltr { direction: ltr; }
+
+    /* ── Header ── */
+    .app-header {
+      background: #111;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-26 { font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -2px; line-height: 1; }
+    .logo-trophy { font-size: 20px; }
+    .logo-info { display: flex; flex-direction: column; }
+    .logo-title { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 2.5px; text-transform: uppercase; }
+    .logo-sub { font-size: 10px; color: var(--text3); letter-spacing: 0.5px; margin-top: 1px; }
+    .lang-toggle {
+      display: flex;
+      gap: 4px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px;
+    }
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .lang-btn.active {
+      background: var(--gold);
+      color: #111;
+    }
+
+    /* ── Nav ── */
+    .nav {
+      display: flex;
+      background: #111;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 13px 18px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ── Content ── */
+    .content { max-width: 680px; margin: 0 auto; padding: 20px 16px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── Stat Cards ── */
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+    .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--gold); }
+
+    /* ── Group Filter ── */
+    .group-filter { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+    .gf-btn {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text2);
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .gf-btn:hover { border-color: var(--gold-border); color: var(--gold); }
+    .gf-btn.active { background: var(--gold); border-color: var(--gold); color: #111; font-weight: 700; }
+
+    /* ── Game Card ── */
+    .game-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s;
+    }
+    .game-card:hover { border-color: var(--gold-border); }
+    .game-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .game-group-label { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.5px; }
+    .game-date { font-size: 11px; color: var(--text3); }
+    .badges { display: flex; align-items: center; gap: 6px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid;
+    }
+    .badge-open { background: var(--gold-dim); color: var(--gold); border-color: var(--gold-border); }
+    .badge-live { background: rgba(255,85,85,0.12); color: var(--live); border-color: rgba(255,85,85,0.35); animation: pulse 1.5s ease-in-out infinite; }
+    .badge-locked { background: var(--bg3); color: var(--text3); border-color: var(--border); }
+    .badge-done { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .pts-pill { font-size: 11px; font-weight: 600; background: var(--gold-dim); color: var(--gold); border: 1px solid var(--gold-border); border-radius: 20px; padding: 2px 8px; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+    .teams-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .team { text-align: center; }
+    .team-flag { font-size: 28px; display: block; line-height: 1; margin-bottom: 4px; }
+    .team-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .score-display { font-size: 20px; font-weight: 800; color: var(--gold); text-align: center; min-width: 40px; }
+
+    .bet-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .bet-btn {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      cursor: pointer;
+      font-family: inherit;
+      line-height: 1.3;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .bet-btn:hover:not(:disabled) { border-color: var(--gold-border); color: var(--gold); }
+    .bet-btn.selected { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .bet-btn.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .bet-btn.wrong { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+    .bet-btn:disabled { opacity: 0.4; cursor: default; }
+
+    .exact-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .exact-label { font-size: 11px; color: var(--text3); white-space: nowrap; }
+    .exact-input {
+      width: 40px;
+      text-align: center;
+      padding: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border2);
+      background: var(--bg);
+      color: var(--gold);
+      font-family: inherit;
+    }
+    .exact-sep { color: var(--text3); font-weight: 700; }
+    .exact-hint { font-size: 10px; color: var(--text3); margin-right: auto; margin-left: auto; }
+
+    /* ── Groups Table ── */
+    .section-subtitle { font-size: 12px; color: var(--text3); margin-bottom: 14px; line-height: 1.5; }
+    .groups-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media(max-width: 500px) { .groups-grid { grid-template-columns: 1fr; } }
+    .group-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .group-card-header { padding: 8px 12px; background: var(--bg3); border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 1px; }
+    .group-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .group-table th { padding: 5px 8px; color: var(--text3); font-weight: 500; text-align: center; }
+    .group-table th:first-child { text-align: right; }
+    .group-table td { padding: 7px 8px; border-top: 1px solid var(--border); color: var(--text2); text-align: center; }
+    .group-table td:first-child { text-align: right; }
+    .group-table tr.qualify td { background: rgba(201,168,76,0.04); }
+    .group-table tr.qualify td:last-child { color: var(--gold); font-weight: 700; }
+    .team-cell { display: flex; align-items: center; gap: 7px; }
+    .flag-sm { font-size: 14px; line-height: 1; flex-shrink: 0; }
+    .qualify td:first-child .team-cell span:last-child { color: var(--text); font-weight: 600; }
+
+    /* ── Leaderboard ── */
+    .lb-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .lb-row { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row.me { background: rgba(201,168,76,0.06); }
+    .lb-rank { font-size: 13px; font-weight: 700; color: var(--text3); text-align: center; }
+    .lb-name { font-size: 14px; color: var(--text); }
+    .lb-row.me .lb-name { color: var(--gold); font-weight: 700; }
+    .lb-pts { font-size: 14px; font-weight: 700; color: var(--gold); }
+
+    /* ── Admin ── */
+    .admin-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 8px; }
+    .admin-teams { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .admin-team-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .admin-inputs { display: flex; align-items: center; gap: 8px; }
+    .admin-input {
+      width: 40px;
+      text-align: center;
+      padding: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border2);
+      background: var(--bg);
+      color: var(--gold);
+      font-family: inherit;
+    }
+    .admin-sep { color: var(--text3); font-weight: 700; }
+    .save-btn {
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-sm);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--gold);
+      transition: all 0.15s;
+    }
+    .save-btn:hover { background: var(--gold); color: #111; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--gold);
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 20px;
+      border-radius: 20px;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Login ── */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .login-logo { font-size: 48px; font-weight: 800; color: #fff; letter-spacing: -3px; margin-bottom: 4px; }
+    .login-trophy { font-size: 32px; }
+    .login-title { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+    .login-sub { font-size: 12px; color: var(--text3); margin-bottom: 28px; }
+    .login-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      margin-bottom: 10px;
+      text-align: right;
+      transition: border-color 0.15s;
+    }
+    .login-input:focus { outline: none; border-color: var(--gold); }
+    .login-btn {
+      width: 100%;
+      background: var(--gold);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+      margin-top: 4px;
+    }
+    .login-btn:hover { background: var(--gold-light); }
+    .login-lang { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+    .login-lang-btn {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .login-lang-btn.active { background: var(--gold); color: #111; border-color: var(--gold); }
+  </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div><span class="login-logo">26</span><span class="login-trophy">🏆</span></div>
+    <div class="login-title" id="lt-title">World Cup</div>
+    <div class="login-sub" id="lt-sub">WE ARE 26 · יוני–יולי 2026</div>
+    <div class="login-lang">
+      <button class="login-lang-btn active" onclick="setLang('he',true)">עברית</button>
+      <button class="login-lang-btn" onclick="setLang('en',true)">English</button>
+    </div>
+    <input class="login-input" id="login-name" type="text" placeholder="השם שלך" maxlength="20">
+    <button class="login-btn" id="login-btn" onclick="doLogin()">כניסה לאפליקציה</button>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="main-app" style="display:none">
+  <header class="app-header">
+    <div class="logo">
+      <div>
+        <span class="logo-26">26</span><span class="logo-trophy">🏆</span>
+      </div>
+      <div style="width:1px;height:30px;background:rgba(255,255,255,0.1);margin:0 2px"></div>
+      <div class="logo-info">
+        <span class="logo-title" id="h-title">World Cup</span>
+        <span class="logo-sub" id="h-sub">WE ARE 26</span>
+      </div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('he')" id="btn-he">עב</button>
+      <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+    </div>
+  </header>
+
+  <nav class="nav" id="main-nav">
+    <button class="nav-btn active" onclick="showPage('bets',this)" id="nav-bets">הימורים</button>
+    <button class="nav-btn" onclick="showPage('groups',this)" id="nav-groups">בתים</button>
+    <button class="nav-btn" onclick="showPage('leaderboard',this)" id="nav-lb">דירוג</button>
+    <button class="nav-btn" onclick="showPage('admin',this)" id="nav-admin">ניהול</button>
+  </nav>
+
+  <div class="content">
+    <!-- Bets Page -->
+    <div class="page active" id="page-bets">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label" id="sl-bets">הימורים שלי</div><div class="stat-val" id="s-total">0</div></div>
+        <div class="stat-card"><div class="stat-label" id="sl-pts">נקודות</div><div class="stat-val" id="s-pts">0</div></div>
+        <div class="stat-card"><div class="stat-label" id="sl-acc">דיוק</div><div class="stat-val" id="s-acc">—</div></div>
+      </div>
+      <div class="group-filter" id="gfilter"></div>
+      <div id="games-list"></div>
+    </div>
+
+    <!-- Groups Page -->
+    <div class="page" id="page-groups">
+      <p class="section-subtitle" id="groups-sub"></p>
+      <div class="groups-grid" id="groups-grid"></div>
+    </div>
+
+    <!-- Leaderboard Page -->
+    <div class="page" id="page-leaderboard">
+      <p class="section-subtitle" id="lb-sub"></p>
+      <div class="lb-card" id="leaderboard"></div>
+    </div>
+
+    <!-- Admin Page -->
+    <div class="page" id="page-admin">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span style="font-size:16px;font-weight:700;color:var(--gold)" id="admin-title">עדכון תוצאות</span>
+        <span style="font-size:11px;color:var(--text3)" id="admin-label">מנהל</span>
+      </div>
+      <div id="admin-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Translations ──
+const T = {
+  he: {
+    appTitle:"World Cup", appSlogan:"WE ARE 26 · יוני–יולי 2026",
+    navBets:"הימורים", navGroups:"בתים", navLeaderboard:"דירוג", navAdmin:"ניהול",
+    myBets:"הימורים שלי", points:"נקודות", accuracy:"דיוק",
+    allGames:"כל המשחקים", group:"בית",
+    winHome:"ניצחון", draw:"תיקו", winAway:"ניצחון",
+    exactScore:"ניחוש מדויק:", exactBonus:"+3 בדיוק",
+    betSaved:"ההימור נשמר", betCancelled:"ההימור בוטל",
+    statusLive:"חי", statusOpen:"פתוח", statusLocked:"נעול", statusDone:"הסתיים",
+    groupsSubtitle:"שורות מסומנות = עוברות לסיבוב 32 | 8 טובות מקום 3 גם עוברות",
+    colTeam:"קבוצה", colP:"מ", colW:"נ", colD:"ת", colL:"ה", colGD:"+/-", colPts:"נק'",
+    leaderboardSubtitle:"ניצחון כיוון = 1 נק' · תוצאה מדויקת = 3 נק'",
+    youLabel:"(אתה)", adminTitle:"עדכון תוצאות", adminLabel:"מנהל",
+    vs:"נגד", saveResult:"שמור", resultSaved:"תוצאה עודכנה", enterResult:"נא להזין תוצאה",
+    ptsLabel:"נק'", loginPlaceholder:"השם שלך", loginBtn:"כניסה לאפליקציה",
+    dir:"rtl"
+  },
+  en: {
+    appTitle:"World Cup", appSlogan:"WE ARE 26 · JUNE–JULY 2026",
+    navBets:"Bets", navGroups:"Groups", navLeaderboard:"Standings", navAdmin:"Admin",
+    myBets:"My Bets", points:"Points", accuracy:"Accuracy",
+    allGames:"All Games", group:"Group",
+    winHome:"Win", draw:"Draw", winAway:"Win",
+    exactScore:"Exact score:", exactBonus:"+3 exact",
+    betSaved:"Bet saved", betCancelled:"Bet removed",
+    statusLive:"Live", statusOpen:"Open", statusLocked:"Locked", statusDone:"Final",
+    groupsSubtitle:"Highlighted rows advance to Round of 32 | 8 best 3rd-place teams also advance",
+    colTeam:"Team", colP:"P", colW:"W", colD:"D", colL:"L", colGD:"GD", colPts:"Pts",
+    leaderboardSubtitle:"Correct result = 1 pt · Exact score = 3 pts",
+    youLabel:"(you)", adminTitle:"Update Results", adminLabel:"Admin",
+    vs:"vs", saveResult:"Save", resultSaved:"Result updated", enterResult:"Please enter a result",
+    ptsLabel:"pts", loginPlaceholder:"Your name", loginBtn:"Enter App",
+    dir:"ltr"
+  }
+};
+
+// ── Data ──
+const GROUPS_DATA = [
+  {name:"A",teams:[{n:"Mexico",nHe:"מקסיקו",f:"🇲🇽"},{n:"South Africa",nHe:"דרום אפריקה",f:"🇿🇦"},{n:"South Korea",nHe:"קוריאה הדרומית",f:"🇰🇷"},{n:"Czechia",nHe:"צ'כיה",f:"🇨🇿"}]},
+  {name:"B",teams:[{n:"Canada",nHe:"קנדה",f:"🇨🇦"},{n:"Bosnia",nHe:"בוסניה",f:"🇧🇦"},{n:"Qatar",nHe:"קטאר",f:"🇶🇦"},{n:"Switzerland",nHe:"שוויץ",f:"🇨🇭"}]},
+  {name:"C",teams:[{n:"Brazil",nHe:"ברזיל",f:"🇧🇷"},{n:"Morocco",nHe:"מרוקו",f:"🇲🇦"},{n:"Haiti",nHe:"האיטי",f:"🇭🇹"},{n:"Scotland",nHe:"סקוטלנד",f:"🏴󠁧󠁢󠁳󠁣󠁴󠁿"}]},
+  {name:"D",teams:[{n:"USA",nHe:'ארה"ב',f:"🇺🇸"},{n:"Paraguay",nHe:"פרגוואי",f:"🇵🇾"},{n:"Australia",nHe:"אוסטרליה",f:"🇦🇺"},{n:"Turkey",nHe:"טורקיה",f:"🇹🇷"}]},
+  {name:"E",teams:[{n:"Germany",nHe:"גרמניה",f:"🇩🇪"},{n:"Curaçao",nHe:"קוראסאו",f:"🇨🇼"},{n:"Ivory Coast",nHe:"חוף השנהב",f:"🇨🇮"},{n:"Ecuador",nHe:"אקוודור",f:"🇪🇨"}]},
+  {name:"F",teams:[{n:"Netherlands",nHe:"הולנד",f:"🇳🇱"},{n:"Japan",nHe:"יפן",f:"🇯🇵"},{n:"Sweden",nHe:"שוודיה",f:"🇸🇪"},{n:"Tunisia",nHe:"תוניסיה",f:"🇹🇳"}]},
+  {name:"G",teams:[{n:"Belgium",nHe:"בלגיה",f:"🇧🇪"},{n:"Egypt",nHe:"מצרים",f:"🇪🇬"},{n:"Iran",nHe:"איראן",f:"🇮🇷"},{n:"New Zealand",nHe:"ניו זילנד",f:"🇳🇿"}]},
+  {name:"H",teams:[{n:"Spain",nHe:"ספרד",f:"🇪🇸"},{n:"Cabo Verde",nHe:"כף ורדה",f:"🇨🇻"},{n:"Saudi Arabia",nHe:"ערב הסעודית",f:"🇸🇦"},{n:"Uruguay",nHe:"אורוגוואי",f:"🇺🇾"}]},
+  {name:"I",teams:[{n:"France",nHe:"צרפת",f:"🇫🇷"},{n:"Senegal",nHe:"סנגל",f:"🇸🇳"},{n:"Iraq",nHe:"עיראק",f:"🇮🇶"},{n:"Norway",nHe:"נורווגיה",f:"🇳🇴"}]},
+  {name:"J",teams:[{n:"Argentina",nHe:"ארגנטינה",f:"🇦🇷"},{n:"Algeria",nHe:"אלג'יריה",f:"🇩🇿"},{n:"Austria",nHe:"אוסטריה",f:"🇦🇹"},{n:"Jordan",nHe:"ירדן",f:"🇯🇴"}]},
+  {name:"K",teams:[{n:"Portugal",nHe:"פורטוגל",f:"🇵🇹"},{n:"DR Congo",nHe:"קונגו DR",f:"🇨🇩"},{n:"Uzbekistan",nHe:"אוזבקיסטן",f:"🇺🇿"},{n:"Colombia",nHe:"קולומביה",f:"🇨🇴"}]},
+  {name:"L",teams:[{n:"England",nHe:"אנגליה",f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},{n:"Croatia",nHe:"קרואטיה",f:"🇭🇷"},{n:"Ghana",nHe:"גאנה",f:"🇬🇭"},{n:"Panama",nHe:"פנמה",f:"🇵🇦"}]},
+];
+
+const GAMES = [
+  {id:1,hk:"Mexico",ak:"South Africa",hf:"🇲🇽",af:"🇿🇦",status:"open",result:null,group:"A",date:"11 Jun"},
+  {id:2,hk:"South Korea",ak:"Czechia",hf:"🇰🇷",af:"🇨🇿",status:"open",result:null,group:"A",date:"11 Jun"},
+  {id:3,hk:"Canada",ak:"Bosnia",hf:"🇨🇦",af:"🇧🇦",status:"open",result:null,group:"B",date:"12 Jun"},
+  {id:4,hk:"Qatar",ak:"Switzerland",hf:"🇶🇦",af:"🇨🇭",status:"open",result:null,group:"B",date:"13 Jun"},
+  {id:5,hk:"Brazil",ak:"Morocco",hf:"🇧🇷",af:"🇲🇦",status:"open",result:null,group:"C",date:"13 Jun"},
+  {id:6,hk:"Haiti",ak:"Scotland",hf:"🇭🇹",af:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",status:"open",result:null,group:"C",date:"13 Jun"},
+  {id:7,hk:"USA",ak:"Paraguay",hf:"🇺🇸",af:"🇵🇾",status:"open",result:null,group:"D",date:"12 Jun"},
+  {id:8,hk:"Australia",ak:"Turkey",hf:"🇦🇺",af:"🇹🇷",status:"open",result:null,group:"D",date:"13 Jun"},
+  {id:9,hk:"Germany",ak:"Curaçao",hf:"🇩🇪",af:"🇨🇼",status:"open",result:null,group:"E",date:"14 Jun"},
+  {id:10,hk:"Ivory Coast",ak:"Ecuador",hf:"🇨🇮",af:"🇪🇨",status:"open",result:null,group:"E",date:"14 Jun"},
+  {id:11,hk:"Netherlands",ak:"Japan",hf:"🇳🇱",af:"🇯🇵",status:"open",result:null,group:"F",date:"14 Jun"},
+  {id:12,hk:"Sweden",ak:"Tunisia",hf:"🇸🇪",af:"🇹🇳",status:"open",result:null,group:"F",date:"14 Jun"},
+  {id:13,hk:"Belgium",ak:"Egypt",hf:"🇧🇪",af:"🇪🇬",status:"open",result:null,group:"G",date:"15 Jun"},
+  {id:14,hk:"Iran",ak:"New Zealand",hf:"🇮🇷",af:"🇳🇿",status:"open",result:null,group:"G",date:"15 Jun"},
+  {id:15,hk:"Spain",ak:"Cabo Verde",hf:"🇪🇸",af:"🇨🇻",status:"open",result:null,group:"H",date:"15 Jun"},
+  {id:16,hk:"Saudi Arabia",ak:"Uruguay",hf:"🇸🇦",af:"🇺🇾",status:"open",result:null,group:"H",date:"15 Jun"},
+  {id:17,hk:"France",ak:"Senegal",hf:"🇫🇷",af:"🇸🇳",status:"open",result:null,group:"I",date:"16 Jun"},
+  {id:18,hk:"Iraq",ak:"Norway",hf:"🇮🇶",af:"🇳🇴",status:"open",result:null,group:"I",date:"16 Jun"},
+  {id:19,hk:"Argentina",ak:"Algeria",hf:"🇦🇷",af:"🇩🇿",status:"open",result:null,group:"J",date:"16 Jun"},
+  {id:20,hk:"Austria",ak:"Jordan",hf:"🇦🇹",af:"🇯🇴",status:"open",result:null,group:"J",date:"16 Jun"},
+  {id:21,hk:"Portugal",ak:"DR Congo",hf:"🇵🇹",af:"🇨🇩",status:"open",result:null,group:"K",date:"17 Jun"},
+  {id:22,hk:"Uzbekistan",ak:"Colombia",hf:"🇺🇿",af:"🇨🇴",status:"open",result:null,group:"K",date:"17 Jun"},
+  {id:23,hk:"England",ak:"Croatia",hf:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",af:"🇭🇷",status:"open",result:null,group:"L",date:"17 Jun"},
+  {id:24,hk:"Ghana",ak:"Panama",hf:"🇬🇭",af:"🇵🇦",status:"open",result:null,group:"L",date:"17 Jun"},
+];
+
+let PLAYERS = [
+  {id:1,name:"",pts:0,me:true},
+  {id:2,name:"דני / Danny",pts:0,me:false},
+  {id:3,name:"מיכל / Michal",pts:0,me:false},
+  {id:4,name:"יוסי / Yossi",pts:0,me:false},
+  {id:5,name:"שירה / Shira",pts:0,me:false},
+];
+
+// ── State ──
+let lang = "he";
+let bets = {}, scH = {}, scA = {}, adminR = {};
+let activeGroup = "all";
+let myName = "";
+
+function t(key) { return T[lang][key] || key; }
+
+function teamName(key) {
+  for (const g of GROUPS_DATA) for (const tm of g.teams)
+    if (tm.n === key) return lang === "he" ? tm.nHe : tm.n;
+  return key;
+}
+
+// ── Language ──
+function setLang(l, loginMode) {
+  lang = l;
+  document.body.classList.toggle("ltr", l === "en");
+  document.documentElement.setAttribute("lang", l);
+  document.documentElement.setAttribute("dir", T[l].dir);
+
+  if (loginMode) {
+    document.getElementById("lt-title").textContent = t("appTitle");
+    document.getElementById("lt-sub").textContent = t("appSlogan");
+    document.getElementById("login-name").placeholder = t("loginPlaceholder");
+    document.getElementById("login-name").dir = T[l].dir;
+    document.getElementById("login-btn").textContent = t("loginBtn");
+    document.querySelectorAll(".login-lang-btn").forEach(b => b.classList.remove("active"));
+    document.querySelector(`.login-lang-btn[onclick="setLang('${l}',true)"]`).classList.add("active");
+    return;
+  }
+
+  // update all labels
+  document.getElementById("h-title").textContent = t("appTitle");
+  document.getElementById("h-sub").textContent = t("appSlogan");
+  document.getElementById("nav-bets").textContent = t("navBets");
+  document.getElementById("nav-groups").textContent = t("navGroups");
+  document.getElementById("nav-lb").textContent = t("navLeaderboard");
+  document.getElementById("nav-admin").textContent = t("navAdmin");
+  document.getElementById("sl-bets").textContent = t("myBets");
+  document.getElementById("sl-pts").textContent = t("points");
+  document.getElementById("sl-acc").textContent = t("accuracy");
+  document.getElementById("groups-sub").textContent = t("groupsSubtitle");
+  document.getElementById("lb-sub").textContent = t("leaderboardSubtitle");
+  document.getElementById("admin-title").textContent = t("adminTitle");
+  document.getElementById("admin-label").textContent = t("adminLabel");
+  document.getElementById("btn-he").classList.toggle("active", l === "he");
+  document.getElementById("btn-en").classList.toggle("active", l === "en");
+
+  // re-render active page
+  const active = document.querySelector(".page.active");
+  if (!active) return;
+  const pid = active.id;
+  if (pid === "page-bets") { buildGroupFilter(); renderGames(); }
+  if (pid === "page-groups") renderGroups();
+  if (pid === "page-leaderboard") renderLeaderboard();
+  if (pid === "page-admin") renderAdmin();
+}
+
+// ── Login ──
+function doLogin() {
+  const name = document.getElementById("login-name").value.trim();
+  if (!name) { document.getElementById("login-name").focus(); return; }
+  myName = name;
+  PLAYERS.find(p => p.me).name = name;
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("main-app").style.display = "block";
+  setLang(lang);
+  buildGroupFilter();
+  renderGames();
+}
+document.getElementById("login-name").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+
+// ── Status Badge ──
+function statusBadge(s) {
+  const cls = {live:"badge-live",open:"badge-open",locked:"badge-locked",done:"badge-done"}[s];
+  return `<span class="badge ${cls}">${t("status"+s.charAt(0).toUpperCase()+s.slice(1))}</span>`;
+}
+
+// ── Group Filter ──
+function buildGroupFilter() {
+  const groups = ["all", ...new Set(GAMES.map(g => g.group))];
+  document.getElementById("gfilter").innerHTML = groups.map(g =>
+    `<button class="gf-btn${g===activeGroup?" active":""}" onclick="setGroupFilter('${g}')">${g==="all"?t("allGames"):t("group")+" "+g}</button>`
+  ).join("");
+}
+function setGroupFilter(g) { activeGroup = g; buildGroupFilter(); renderGames(); }
+
+// ── Render Games ──
+function renderGames() {
+  const filtered = activeGroup === "all" ? GAMES : GAMES.filter(g => g.group === activeGroup);
+  document.getElementById("games-list").innerHTML = filtered.map(g => {
+    const locked = g.status==="locked"||g.status==="done"||g.status==="live";
+    const myBet = bets[g.id];
+    const res = adminR[g.id] || g.result;
+    const actual = res ? (res.h>res.a?"h":res.h<res.a?"a":"x") : null;
+    const hn = teamName(g.hk), an = teamName(g.ak);
+
+    const btnCls = val => {
+      if (!myBet && !locked) return "bet-btn";
+      if (actual) {
+        if (val===actual && val===myBet) return "bet-btn correct";
+        if (val===myBet && val!==actual) return "bet-btn wrong";
+        if (val===actual) return "bet-btn correct";
+        return "bet-btn";
+      }
+      return "bet-btn" + (myBet===val?" selected":"");
+    };
+
+    let pts = null;
+    if (actual && myBet) {
+      pts = myBet===actual ? ((parseInt(scH[g.id])===res.h && parseInt(scA[g.id])===res.a)?3:1) : 0;
+    }
+
+    return `<div class="game-card">
+      <div class="game-meta">
+        <span class="game-group-label">${t("group")} ${g.group} · ${g.date}</span>
+        <div class="badges">${pts!==null?`<span class="pts-pill">+${pts} ${t("ptsLabel")}</span>`:""}${statusBadge(g.status)}</div>
+      </div>
+      <div class="teams-row">
+        <div class="team"><span class="team-flag">${g.hf}</span><div class="team-name">${hn}</div></div>
+        <div class="score-display">${res?`${res.h}–${res.a}`:"–"}</div>
+        <div class="team"><span class="team-flag">${g.af}</span><div class="team-name">${an}</div></div>
+      </div>
+      <div class="bet-row">
+        <button class="${btnCls("h")}" onclick="placeBet(${g.id},'h',${locked})" ${locked?"disabled":""}>${t("winHome")} ${hn}</button>
+        <button class="${btnCls("x")}" onclick="placeBet(${g.id},'x',${locked})" ${locked?"disabled":""}>${t("draw")}</button>
+        <button class="${btnCls("a")}" onclick="placeBet(${g.id},'a',${locked})" ${locked?"disabled":""}>${t("winAway")} ${an}</button>
+      </div>
+      ${!locked && myBet ? `<div class="exact-row">
+        <span class="exact-label">${t("exactScore")}</span>
+        <input class="exact-input" type="number" min="0" max="20" value="${scH[g.id]||""}" placeholder="0" oninput="scH[${g.id}]=this.value">
+        <span class="exact-sep">–</span>
+        <input class="exact-input" type="number" min="0" max="20" value="${scA[g.id]||""}" placeholder="0" oninput="scA[${g.id}]=this.value">
+        <span class="exact-hint">${t("exactBonus")}</span>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+  updateStats();
+}
+
+function placeBet(id, val, locked) {
+  if (locked) return;
+  bets[id] = bets[id]===val ? null : val;
+  if (!bets[id]) { delete scH[id]; delete scA[id]; }
+  renderGames();
+  showToast(bets[id] ? t("betSaved") : t("betCancelled"));
+}
+
+function updateStats() {
+  const total = Object.values(bets).filter(Boolean).length;
+  let pts = 0, correct = 0, withRes = 0;
+  GAMES.forEach(g => {
+    const res = adminR[g.id] || g.result;
+    if (!res || !bets[g.id]) return;
+    withRes++;
+    const actual = res.h>res.a?"h":res.h<res.a?"a":"x";
+    if (bets[g.id]===actual) { correct++; pts += (parseInt(scH[g.id])===res.h && parseInt(scA[g.id])===res.a)?3:1; }
+  });
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-pts").textContent = pts;
+  document.getElementById("s-acc").textContent = withRes ? Math.round(correct/withRes*100)+"%" : "—";
+  PLAYERS.find(p => p.me).pts = pts;
+}
+
+// ── Render Groups ──
+function renderGroups() {
+  const sm = {};
+  GROUPS_DATA.forEach(g => g.teams.forEach(tm => { sm[tm.n] = {p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}; }));
+  GAMES.forEach(g => {
+    const res = adminR[g.id] || g.result; if (!res) return;
+    const hm=sm[g.hk], am=sm[g.ak]; if (!hm||!am) return;
+    hm.p++;am.p++;hm.gf+=res.h;hm.ga+=res.a;am.gf+=res.a;am.ga+=res.h;
+    if(res.h>res.a){hm.w++;hm.pts+=3;am.l++;}
+    else if(res.h<res.a){am.w++;am.pts+=3;hm.l++;}
+    else{hm.d++;am.d++;hm.pts++;am.pts++;}
+  });
+  document.getElementById("groups-grid").innerHTML = GROUPS_DATA.map(grp => {
+    const sorted = [...grp.teams].map(tm=>({...tm,...(sm[tm.n]||{p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})}))
+      .sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));
+    return `<div class="group-card">
+      <div class="group-card-header">${t("group")} ${grp.name}</div>
+      <table class="group-table">
+        <thead><tr><th>${t("colTeam")}</th><th>${t("colP")}</th><th>${t("colW")}</th><th>${t("colD")}</th><th>${t("colL")}</th><th>${t("colGD")}</th><th>${t("colPts")}</th></tr></thead>
+        <tbody>${sorted.map((tm,i)=>`<tr class="${i<2?"qualify":""}">
+          <td><div class="team-cell"><span class="flag-sm">${tm.f}</span><span>${lang==="he"?tm.nHe:tm.n}</span></div></td>
+          <td>${tm.p}</td><td>${tm.w}</td><td>${tm.d}</td><td>${tm.l}</td>
+          <td>${tm.gf-tm.ga>0?"+":""}${tm.gf-tm.ga}</td><td>${tm.pts}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+  }).join("");
+}
+
+// ── Render Leaderboard ──
+function renderLeaderboard() {
+  const sorted = [...PLAYERS].sort((a,b)=>b.pts-a.pts);
+  const medals = ["🥇","🥈","🥉"];
+  document.getElementById("leaderboard").innerHTML = sorted.map((p,i)=>`
+    <div class="lb-row${p.me?" me":""}">
+      <div class="lb-rank">${i<3?medals[i]:i+1}</div>
+      <div class="lb-name">${p.name}${p.me?" "+t("youLabel"):""}</div>
+      <div class="lb-pts">${p.pts} ${t("ptsLabel")}</div>
+    </div>`).join("");
+}
+
+// ── Render Admin ──
+function renderAdmin() {
+  document.getElementById("admin-list").innerHTML = GAMES.map(g => {
+    const r = adminR[g.id] || g.result;
+    const hn = teamName(g.hk), an = teamName(g.ak);
+    return `<div class="admin-card">
+      <div class="admin-teams">
+        <span style="font-size:20px">${g.hf}</span>
+        <span class="admin-team-name">${hn}</span>
+        <span style="color:var(--text3);font-size:12px">${t("vs")}</span>
+        <span style="font-size:20px">${g.af}</span>
+        <span class="admin-team-name">${an}</span>
+        <span style="margin-right:auto;margin-left:auto">${statusBadge(g.status)}</span>
+      </div>
+      <div class="admin-inputs">
+        <input class="admin-input" type="number" min="0" max="20" value="${r?r.h:""}" placeholder="0" id="ah-${g.id}">
+        <span class="admin-sep">–</span>
+        <input class="admin-input" type="number" min="0" max="20" value="${r?r.a:""}" placeholder="0" id="aa-${g.id}">
+        <button class="save-btn" onclick="saveResult(${g.id})">${t("saveResult")}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function saveResult(id) {
+  const h = parseInt(document.getElementById("ah-"+id).value);
+  const a = parseInt(document.getElementById("aa-"+id).value);
+  if (isNaN(h)||isNaN(a)) return showToast(t("enterResult"));
+  adminR[id] = {h,a};
+  GAMES.find(x=>x.id===id).status = "done";
+  renderGames(); renderLeaderboard(); renderAdmin();
+  showToast(t("resultSaved"));
+}
+
+// ── Navigation ──
+function showPage(name, btn) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  if (btn) btn.classList.add("active");
+  if (name==="groups") renderGroups();
+  if (name==="leaderboard") renderLeaderboard();
+  if (name==="admin") renderAdmin();
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"), 2200);
+}
+</script>
+</body>
+</html>
